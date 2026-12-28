@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/status-in%20the%20making-ffd866?style=flat-square&labelColor=0b1013" alt="In the making">
+  <a href="https://github.com/REFFIXX/LinkUI/releases"><img src="https://img.shields.io/badge/release-1.0.0-ffd866?style=flat-square&labelColor=0b1013" alt="Release 1.0.0"></a>
   <img src="https://img.shields.io/badge/for-OpenWrt-66d9ef?style=flat-square&labelColor=0b1013" alt="For OpenWrt">
   <img src="https://img.shields.io/badge/brand-any-a6e22e?style=flat-square&labelColor=0b1013" alt="Any brand of router">
   <img src="https://img.shields.io/badge/account-none-ff6188?style=flat-square&labelColor=0b1013" alt="No account">
@@ -43,7 +43,7 @@
 | **Free room** | about 3 MB |
 | **Not** | an old `swconfig` switch. The installer looks, and says so |
 
-It is a package next to LuCI, or in its place. **Beta**, still under its old name [MilkUI](https://github.com/REFFIXX/MilkUI).
+It is a package next to LuCI, or in its place.
 
 LinkUI looks at what your router really has, and shows only the pages that fit it. A router without Wi-Fi gets no Wi-Fi pages.
 
@@ -55,10 +55,10 @@ The firmware that came with your router does not fit, unless it is OpenWrt 25.12
 
 <h2><img src="https://img.shields.io/badge/%E2%97%8F-fc9867?style=flat-square" alt=""> Install</h2>
 
-Make a backup first (LuCI: **System → Backup**). Then log in with SSH and run this line. Until LinkUI is out, it installs the beta of MilkUI:
+Make a backup first (LuCI: **System → Backup**). Then log in with SSH and run this line:
 
 ```sh
-sh -c "$(wget -qO- https://raw.githubusercontent.com/REFFIXX/MilkUI/apk/install.sh)"
+sh -c "$(wget -qO- https://raw.githubusercontent.com/REFFIXX/LinkUI/apk/install.sh)"
 ```
 
 It looks at your router first. When it does not fit, it says why and changes nothing. Then you choose: **replace LuCI** (it stays one click away), or **next to LuCI**.
@@ -114,12 +114,10 @@ It looks at your router first. When it does not fit, it says why and changes not
 
 <h2><img src="https://img.shields.io/badge/%E2%97%8F-ab9df2?style=flat-square" alt=""> From Milk to Link</h2>
 
-The new name comes slowly, one piece at a time, so that nothing breaks for people who use it today.
+**You have MilkUI?** Open **System → Upgrade** and press the button. Your settings and your theme stay, and from then on your router gets its updates from here.
 
-- [x] A logo and a theme of its own, dark and light
-- [ ] The package for OpenWrt moves in (it is MilkUI)
-- [ ] A way over for routers that have MilkUI, with their settings
+The look is more professional. The idea is the same as on day one: **a router should be easy, but professional.** And if you love the milk, **Monokai milk** is still there under the themes. 🥛
 
-Until then, commands, folders, and settings on a router are still called `milkui`.
+Commands, folders, and settings on a router are still called `milkui`, so that nothing breaks for people who use it today.
 
 LinkUI is not made by, or connected to, OpenWrt.
