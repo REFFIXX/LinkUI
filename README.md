@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/REFFIXX/LinkUI/releases"><img src="https://img.shields.io/badge/release-1.0.0-ffd866?style=flat-square&labelColor=0b1013" alt="Release 1.0.0"></a>
+  <a href="https://github.com/REFFIXX/LinkUI/releases"><img src="https://img.shields.io/badge/release-1.0.1-ffd866?style=flat-square&labelColor=0b1013" alt="Release 1.0.1"></a>
   <img src="https://img.shields.io/badge/for-OpenWrt-66d9ef?style=flat-square&labelColor=0b1013" alt="For OpenWrt">
   <img src="https://img.shields.io/badge/brand-any-a6e22e?style=flat-square&labelColor=0b1013" alt="Any brand of router">
   <img src="https://img.shields.io/badge/account-none-ff6188?style=flat-square&labelColor=0b1013" alt="No account">
@@ -44,7 +44,7 @@
 |---|---|
 | **Firmware** | OpenWrt 25.12 or newer |
 | **Memory** | 128 MB or more |
-| **Free room** | about 3 MB |
+| **Free room** | about 3 MB, and about 120 MB more with every extra |
 | **Not** | an old `swconfig` switch. The installer looks, and says so |
 
 It is a package next to LuCI, or in its place.
@@ -65,7 +65,14 @@ Make a backup first (LuCI: **System → Backup**). Then log in with SSH and run 
 sh -c "$(wget -qO- https://raw.githubusercontent.com/REFFIXX/LinkUI/apk/install.sh)"
 ```
 
-It looks at your router first. When it does not fit, it says why and changes nothing. Then you choose: **replace LuCI** (it stays one click away), or **next to LuCI**.
+It looks at your router first. When it does not fit, it says why and changes nothing. Then it asks two things:
+
+<p align="center"><img src="media/installer.png" width="760" alt="The installer of LinkUI in a terminal: it shows the router, and asks how you want it and which extras to add"></p>
+
+1. **In the place of LuCI, or next to it?** In its place, LuCI stays one click away.
+2. **The extras too?** Take everything, pick from the list, or only LinkUI. Everything is the complete LinkUI: AdGuard Home, Encrypted DNS, banIP, Smart Queue, Multi-WAN, WireGuard, Tailscale, Dynamic DNS, UPnP, data usage, speed limits, and iPhone over USB, as far as your router has room.
+
+> **All extras stay off.** Your internet and DNS work as before. Open the page of each one that you want in LinkUI, and turn it on there. What you left out has an **Install** button on its page.
 
 <a id="what-it-brings"></a>
 
