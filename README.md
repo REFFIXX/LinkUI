@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/REFFIXX/LinkUI/releases"><img src="https://img.shields.io/badge/release-1.0.1-ffd866?style=flat-square&labelColor=0b1013" alt="Release 1.0.1"></a>
+  <a href="https://github.com/REFFIXX/LinkUI/releases"><img src="https://img.shields.io/badge/release-1.0.3-ffd866?style=flat-square&labelColor=0b1013" alt="Release 1.0.3"></a>
   <img src="https://img.shields.io/badge/for-OpenWrt-66d9ef?style=flat-square&labelColor=0b1013" alt="For OpenWrt">
   <img src="https://img.shields.io/badge/brand-any-a6e22e?style=flat-square&labelColor=0b1013" alt="Any brand of router">
   <img src="https://img.shields.io/badge/account-none-ff6188?style=flat-square&labelColor=0b1013" alt="No account">
