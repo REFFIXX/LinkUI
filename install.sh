@@ -5,7 +5,9 @@
 # manager. LuCI stays on the router. To remove it: apk del milkui
 # Without questions: add  sh replace  or  sh beside  at the end, and  all  after it for the extras.
 SOURCE='https://raw.githubusercontent.com/REFFIXX/LinkUI/apk'
-NEED=3008
+# KB that it takes: on flash that compresses (most routers), and on any other storage (eMMC, SD card, PC)
+NEED=3044
+NEED_PLAIN=7610
 # The extras: page of LinkUI, MB, its first package, its name, what it is for. The page's own Install
 # button has the rest (features/packages/rpcd.uc); build.py stops when the two differ. The big ones
 # come last. All of them wait for their switch. Compressed memory has none, so it is not here.
@@ -95,6 +97,28 @@ stop() {
 	printf '\n%sLinkUI is not installed:%s %s\n' "$p" "$o" "$1" >&2
 	[ -z "$2" ] || printf '%s\n' "$2" >&2
 	exit 1
+}
+
+# The port where the pages are, as the end of the address: nothing for the usual one.
+page_address() {
+	host=$(uci -q get network.lan.ipaddr)
+	host=${host%% *}
+	host=${host%%/*}
+	host=${host:-the address of the router}
+	scheme=http port=
+	# nginx sends its visitors to the right port by itself
+	[ -z "$nginx" ] || { echo "http://$host"; return; }
+	for scheme in http https; do
+		usual=80
+		[ $scheme = http ] || usual=443
+		for listen in $(uci -q get uhttpd.main.listen_$scheme); do
+			case ${listen##*:} in $usual) port=$usual; break ;; *) port=${port:-${listen##*:}} ;; esac
+		done
+		[ -z "$port" ] || break
+	done
+	[ -z "$port" ] || [ "$port" = "$usual" ] || host=$host:$port
+	[ -n "$port" ] || scheme=http
+	echo "$scheme://$host"
 }
 
 free_mb() { echo $(($(df -k /etc | awk 'END { print $(NF-2) }') / 1024)); }
@@ -253,7 +277,14 @@ main() {
 	memory=$(($(sed -n 's/^MemTotal: *\([0-9]*\).*/\1/p' /proc/meminfo) / 1024))
 	[ "$memory" -ge 100 ] || stop "the router has $memory MB of memory." 'It needs 128 MB.'
 	room=$(df -k /etc | awk 'END { print $(NF-2) }')
-	[ -e /usr/share/milkui/addon ] || [ "$room" -ge "$NEED" ] || stop "there is $((room / 1024)) MB free on the router, and it needs $((NEED / 1024)) MB."
+	case $(awk '$2 == "/overlay" { print $3 }' /proc/mounts) in ubifs | jffs2) ;; *) NEED=$NEED_PLAIN ;; esac
+	[ -e /usr/share/milkui/addon ] || [ "$room" -ge "$NEED" ] || stop "there is $((room / 1024)) MB free on the router, and it needs $((NEED / 1024 + 1)) MB."
+	# LuCI on nginx: LinkUI is there too, but the start page is nginx's own
+	nginx= uhttpd_on=
+	if pidof nginx >/dev/null && ! pidof uhttpd >/dev/null; then
+		nginx=1
+		[ -x /etc/init.d/uhttpd ] && /etc/init.d/uhttpd enabled && uhttpd_on=1
+	fi
 	model=$(cat /tmp/sysinfo/model 2>/dev/null)
 	logo
 	say "  ${d}Router$o     ${model:-unknown}" \
@@ -264,7 +295,12 @@ main() {
 	# 2. the questions
 	asked= added=
 	now=$(uci -q get milkui.luci.start)
-	if [ -z "$choice" ] && [ -n "$now" ]; then
+	if [ -n "$nginx" ]; then
+		say 'The web server of this router is nginx. LinkUI goes next to LuCI, at /milkui/.' ''
+		[ -n "$choice$now" ] || ( : </dev/tty ) 2>/dev/null || stop 'nobody can answer the question here.' "Add your choice at the end: sh beside"
+		[ -n "$choice$now" ] || asked=1
+		choice=beside
+	elif [ -z "$choice" ] && [ -n "$now" ]; then
 		[ "$now" = luci ] && choice=beside || choice=replace
 	elif [ -z "$choice" ]; then
 		( : </dev/tty ) 2>/dev/null || stop 'nobody can answer the question here.' "Add your choice at the end: sh replace  or  sh beside"
@@ -322,7 +358,7 @@ main() {
 	say "$SOURCE/packages.adb" >"$list"
 	say "${w}Installing LinkUI$o"
 	log=/tmp/milkui-install.log
-	run 'Getting the list of packages' apk --wait 120 update
+	run 'Getting the list of packages' apk --timeout 15 --wait 120 update
 	if ! apk search -e milkui 2>/dev/null | grep -q .; then
 		done_with no 'Getting the list of packages' 'no answer'
 		give_up 'its source does not answer.' "Is the router online, and is its clock right? It says: $(date). More in $log"
@@ -334,12 +370,14 @@ main() {
 	trap - TERM
 	# what is there already stays as it is: only packages that are missing come with it
 	# another program can use the package manager just now, as after a start
-	if ! run 'LinkUI and what it needs' apk --wait 120 add milkui; then
+	if ! run 'LinkUI and what it needs' apk --timeout 15 --wait 120 add milkui; then
 		done_with no 'LinkUI and what it needs' 'it did not work'
 		cat "$log" >&2
+		# half of it can be there, as when the storage is full
+		[ -z "$new" ] || apk --wait 120 del milkui >/dev/null 2>&1
 		give_up 'the package manager said no (see above). Nothing of your settings has changed.'
 	fi
-	[ -z "$now" ] || run 'The newest version' apk --wait 120 upgrade milkui
+	[ -z "$now" ] || run 'The newest version' apk --timeout 15 --wait 120 upgrade milkui
 	done_with ok 'LinkUI and what it needs'
 	rm -f "$log"
 
@@ -348,7 +386,13 @@ main() {
 	uci set milkui.luci.start=$start
 	uci commit milkui
 	/usr/libexec/milkui/start-page apply
-	/etc/init.d/uhttpd restart >/dev/null 2>&1
+	if [ -n "$nginx" ]; then
+		# LinkUI brings uhttpd along, and two web servers can't have one port
+		/etc/init.d/uhttpd stop >/dev/null 2>&1
+		[ -n "$uhttpd_on" ] || /etc/init.d/uhttpd disable
+	else
+		/etc/init.d/uhttpd restart >/dev/null 2>&1
+	fi
 	done_with ok 'The start page'
 
 	# 5. the extras. LinkUI works already, so from here on it can be stopped.
@@ -358,12 +402,9 @@ main() {
 		add_extras
 	fi
 	[ "$extras" != all ] || [ -z "$big" ] || say '' "No room for: $big."
-	address=$(uci -q get network.lan.ipaddr)
-	address=${address%% *}
-	address=${address%%/*}
 	where=/
 	[ "$choice" = replace ] || where=/milkui/
-	say '' "$g${w}Done.$o Open ${b}http://${address:-the address of the router}$where$o and log in with the password of the router."
+	say '' "$g${w}Done.$o Open ${b}$(page_address)$where$o and log in with the password of the router."
 	[ -z "$added" ] || say '' "The extras are installed, and all of them are ${y}OFF$o." \
 		'Open the page of each one that you want to use in LinkUI, and turn it on there.' \
 		'Until then your internet and DNS work as before.' ''
