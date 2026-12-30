@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/REFFIXX/LinkUI/releases"><img src="https://img.shields.io/badge/release-1.0.3-ffd866?style=flat-square&labelColor=0b1013" alt="Release 1.0.3"></a>
+  <a href="https://github.com/REFFIXX/LinkUI/releases"><img src="https://img.shields.io/badge/release-1.0.4-ffd866?style=flat-square&labelColor=0b1013" alt="Release 1.0.4"></a>
   <img src="https://img.shields.io/badge/for-OpenWrt-66d9ef?style=flat-square&labelColor=0b1013" alt="For OpenWrt">
   <img src="https://img.shields.io/badge/brand-any-a6e22e?style=flat-square&labelColor=0b1013" alt="Any brand of router">
   <img src="https://img.shields.io/badge/account-none-ff6188?style=flat-square&labelColor=0b1013" alt="No account">
@@ -74,6 +74,8 @@ It looks at your router first. When it does not fit, it says why and changes not
 
 > **All extras stay off.** Your internet and DNS work as before. Open the page of each one that you want in LinkUI, and turn it on there. What you left out has an **Install** button on its page.
 
+**Update or remove it** later on **System → Upgrade**, or over SSH with `linkui update` and `linkui remove`. Your settings and OpenWrt stay.
+
 <a id="what-it-brings"></a>
 
 <h2><img src="https://img.shields.io/badge/%E2%97%8F-a6e22e?style=flat-square" alt=""> What it brings</h2>
@@ -86,7 +88,7 @@ It looks at your router first. When it does not fit, it says why and changes not
     </td>
     <td width="50%" valign="top">
       <p><b>🧠 It knows your router</b><br>
-      It looks at the radios, ports, and extras your router really has, and shows only the pages that fit.</p>
+      It looks at the radios, ports, and extras your router really has, and shows only the pages that fit. Live pictures show what a change will do <b>before you save it</b>.</p>
     </td>
   </tr>
   <tr>
