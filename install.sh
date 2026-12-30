@@ -2,12 +2,12 @@
 # LinkUI on your own OpenWrt:
 #   sh -c "$(wget -qO- https://raw.githubusercontent.com/REFFIXX/LinkUI/apk/install.sh)"
 # It looks at the router first, asks two questions, and installs with OpenWrt's own package
-# manager. LuCI stays on the router. To remove it: apk del milkui
+# manager. LuCI stays on the router. To remove it: linkui remove
 # Without questions: add  sh replace  or  sh beside  at the end, and  all  after it for the extras.
 SOURCE='https://raw.githubusercontent.com/REFFIXX/LinkUI/apk'
 # KB that it takes: on flash that compresses (most routers), and on any other storage (eMMC, SD card, PC)
-NEED=3044
-NEED_PLAIN=7610
+NEED=3092
+NEED_PLAIN=7730
 # The extras: page of LinkUI, MB, its first package, its name, what it is for. The page's own Install
 # button has the rest (features/packages/rpcd.uc); build.py stops when the two differ. The big ones
 # come last. All of them wait for their switch. Compressed memory has none, so it is not here.
@@ -411,7 +411,7 @@ main() {
 	[ "$choice" = beside ] || uci -q get uhttpd.main.ucode_prefix | grep -q luci-closed ||
 		say 'LuCI stays open too, at /cgi-bin/luci/: the web server of this OpenWrt is too old to close it. The newest OpenWrt can.'
 	grep -q '^root:[^:*!x]' /etc/shadow 2>/dev/null || say 'The router has no password yet. LinkUI helps you to set one.'
-	say "${d}To remove it: apk del milkui$o" ''
+	say "${d}To remove it: linkui remove$o" ''
 }
 
 # the last line, so that half a download does nothing
