@@ -6,8 +6,8 @@
 # Without questions: add  sh replace  or  sh beside  at the end, and  all  after it for the extras.
 SOURCE='https://raw.githubusercontent.com/REFFIXX/LinkUI/apk'
 # KB that it takes: on flash that compresses (most routers), and on any other storage (eMMC, SD card, PC)
-NEED=3092
-NEED_PLAIN=7730
+NEED=3126
+NEED_PLAIN=7815
 # The extras: page of LinkUI, MB, its first package, its name, what it is for. The page's own Install
 # button has the rest (features/packages/rpcd.uc); build.py stops when the two differ. The big ones
 # come last. All of them wait for their switch. Compressed memory has none, so it is not here.
